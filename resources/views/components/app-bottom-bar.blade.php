@@ -5,17 +5,27 @@
     $waUrl = \App\Models\SiteSetting::get('social_whatsapp', 'https://wa.me/919495249224');
 @endphp
 
-{{-- Compact Floating Sticky Support & Home Bar (Elevated safely above Android/iOS bottom nav bars) --}}
-<div class="pointer-events-none fixed sm:absolute inset-x-0 bottom-[64px] sm:bottom-3 z-30 flex justify-center px-4">
+{{-- Compact Floating Sticky Home, Learning & Support Bar (Elevated safely above Android/iOS bottom nav bars) --}}
+<div class="pointer-events-none fixed sm:absolute inset-x-0 bottom-[64px] sm:bottom-3 z-30 flex justify-center px-3">
     <nav aria-label="Quick navigation and support"
-         class="pointer-events-auto flex items-center justify-around gap-1.5 w-full max-w-[330px] px-3 py-1.5 rounded-full bg-slate-950/85 backdrop-blur-xl border border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
+         class="pointer-events-auto flex items-center justify-around gap-1 w-full max-w-[360px] px-2.5 py-1.5 rounded-full bg-slate-950/85 backdrop-blur-xl border border-white/15 shadow-[0_10px_30px_rgba(0,0,0,0.65)]">
 
-        {{-- 1. Home (/start App Hub) --}}
-        <a href="{{ route('app.hub') }}"
+        {{-- 1. Home (Homepage /) --}}
+        <a href="{{ route('home') }}"
            title="Home"
-           class="flex items-center justify-center w-9 h-9 rounded-full {{ request()->routeIs('app.hub') ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/40' : 'text-white/85 hover:bg-white/15 hover:text-white' }} transition active:scale-90">
+           class="flex items-center justify-center w-9 h-9 rounded-full {{ request()->routeIs('home') ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/40' : 'text-white/85 hover:bg-white/15 hover:text-white' }} transition active:scale-90">
             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10.5L12 3l9 7.5M5.25 9.75V20a.75.75 0 00.75.75h4.5v-5.25h3v5.25h4.5a.75.75 0 00.75-.75V9.75"/>
+            </svg>
+        </a>
+
+        {{-- 2. Learning (/start App Hub) --}}
+        <a href="{{ route('app.hub') }}"
+           title="Learning"
+           class="flex items-center justify-center w-9 h-9 rounded-full {{ request()->routeIs('app.hub') ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/40' : 'text-indigo-300 hover:bg-indigo-500/20 hover:text-white' }} transition active:scale-90">
+            <svg class="w-[19px] h-[19px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
             </svg>
         </a>
 
