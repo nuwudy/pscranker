@@ -1,224 +1,164 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PSC MicroLearning - Explore Lessons</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Classes — PSCRanker Micro-Learning</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Manjari:wght@400;700&family=Gayathri:wght@400;700&display=swap" rel="stylesheet">
-
-    <!-- KaTeX Mathematical Notation CDN & Auto-render Engine -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-            onload="renderMathInElement(document.body, {
-              delimiters: [
-                {left: '$$', right: '$$', display: true},
-                {left: '$', right: '$', display: false}
-              ],
-              throwOnError: false
-            });"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Malayalam:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif; }
+        html, body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-gradient-to-br from-slate-50 via-indigo-50/20 to-purple-50/20 min-h-screen text-slate-800 antialiased flex flex-col">
+<body class="bg-black text-white antialiased h-[100dvh] w-screen overflow-hidden flex items-center justify-center sm:bg-gradient-to-br sm:from-slate-950 sm:via-slate-900 sm:to-indigo-950">
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}" class="flex items-center gap-2 group">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-indigo-100 group-hover:scale-105 transition">
-                        ⚡
-                    </div>
-                    <div>
-                        <span class="text-lg font-black text-slate-900 tracking-tight">PSCRanker</span>
-                        <span class="block text-[10px] font-extrabold uppercase tracking-widest text-indigo-600">Micro-Learning</span>
-                    </div>
-                </a>
-            </div>
+    @php
+        $categoryStyles = [
+            'GK'              => ['icon' => '🌍', 'bg' => 'from-indigo-600/30 to-blue-600/20',     'border' => 'border-indigo-400/30',  'badge' => 'bg-indigo-500/25 text-indigo-200'],
+            'History'         => ['icon' => '🏛️', 'bg' => 'from-amber-600/30 to-orange-600/20',    'border' => 'border-amber-400/30',   'badge' => 'bg-amber-500/25 text-amber-200'],
+            'Geography'       => ['icon' => '🗺️', 'bg' => 'from-emerald-600/30 to-teal-600/20',    'border' => 'border-emerald-400/30', 'badge' => 'bg-emerald-500/25 text-emerald-200'],
+            'English'         => ['icon' => '📘', 'bg' => 'from-sky-600/30 to-cyan-600/20',        'border' => 'border-sky-400/30',     'badge' => 'bg-sky-500/25 text-sky-200'],
+            'Malayalam'       => ['icon' => '🌴', 'bg' => 'from-lime-600/30 to-green-600/20',      'border' => 'border-lime-400/30',    'badge' => 'bg-lime-500/25 text-lime-200'],
+            'Constitution'    => ['icon' => '⚖️', 'bg' => 'from-purple-600/30 to-fuchsia-600/20',  'border' => 'border-purple-400/30',  'badge' => 'bg-purple-500/25 text-purple-200'],
+            'Science'         => ['icon' => '🔬', 'bg' => 'from-cyan-600/30 to-teal-600/20',       'border' => 'border-cyan-400/30',    'badge' => 'bg-cyan-500/25 text-cyan-200'],
+            'Maths'           => ['icon' => '🧮', 'bg' => 'from-rose-600/30 to-pink-600/20',       'border' => 'border-rose-400/30',    'badge' => 'bg-rose-500/25 text-rose-200'],
+            'Current Affairs' => ['icon' => '⚡', 'bg' => 'from-yellow-600/30 to-amber-600/20',    'border' => 'border-yellow-400/30',  'badge' => 'bg-yellow-500/25 text-yellow-200'],
+        ];
+    @endphp
 
-            <div class="flex items-center gap-3">
-                @if(auth()->check() && auth()->user()->is_admin)
-                    <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
-                        Admin Dashboard
-                    </a>
-                @endif
-                <a href="{{ route('courses') }}" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
-                    All Courses
-                </a>
-            </div>
-        </div>
-    </header>
+    {{-- Single-Stage Mobile App Container --}}
+    <main class="relative w-full h-full sm:w-[430px] sm:h-[92dvh] sm:max-h-[860px] sm:rounded-[32px] sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] sm:border sm:border-white/15 overflow-hidden bg-gradient-to-b from-slate-950 via-indigo-950/40 to-slate-950 flex flex-col">
 
-    <!-- Hero / Category Header -->
-    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-6 w-full">
-        <div class="text-center max-w-2xl mx-auto mb-8">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-bold uppercase tracking-wider mb-3">
-                <span>🎯 Bite-Sized High-Yield Units</span>
-            </div>
-            <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                Master Kerala PSC in <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">5-Minute Sessions</span>
-            </h1>
-            <p class="text-slate-500 text-sm mt-3">
-                Each micro-lesson tackles a previous PSC question, breaks down the core SCERT facts, and finishes with an instant OMR simulation test.
-            </p>
-        </div>
-
-        <!-- Category Filter Pills Bar -->
-        <div class="flex items-center justify-center gap-2 overflow-x-auto pb-3 scrollbar-none">
-            <a href="{{ route('learner.pscm.index') }}" 
-               class="px-4 py-2 rounded-2xl text-xs font-bold transition whitespace-nowrap {{ !$selectedCategory ? 'bg-slate-900 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
-                All Categories ({{ \App\Models\PscmSession::where('status', 'published')->count() }})
+        {{-- Top Bar --}}
+        <header class="shrink-0 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-3 px-4 flex items-center justify-between gap-2 border-b border-white/10 bg-slate-950/80 backdrop-blur-md z-20">
+            <a href="{{ route('app.hub') }}"
+               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Back</span>
             </a>
+
+            <h1 class="text-sm font-extrabold text-white tracking-wide">Classes</h1>
+
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-[11px] font-extrabold">
+                {{ $totalUnits }} Units
+            </span>
+        </header>
+
+        {{-- Optional Flash Notice --}}
+        @if(session('info'))
+            <div class="mx-4 mt-3 px-3.5 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold text-center">
+                {{ session('info') }}
+            </div>
+        @endif
+
+        {{-- Stacked Ribbons Scroll Area --}}
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,14px))] space-y-2.5">
+
+            {{-- ========================================================= --}}
+            {{-- TOP RESERVED RIBBON: FIRST UNIT / CONTINUE LESSON         --}}
+            {{-- ========================================================= --}}
+            @if(isset($continueSession) && $continueSession)
+                <a href="{{ route('learner.pscm.continue') }}"
+                   class="group relative block w-full rounded-2xl p-4 bg-gradient-to-r from-[#0052FF] via-indigo-600 to-violet-600 border border-white/25 shadow-xl shadow-blue-600/25 overflow-hidden transition active:scale-[0.98]">
+                    <div class="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-white/15 blur-2xl"></div>
+
+                    <div class="relative z-10 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center text-xl shrink-0">
+                                {{ $hasProgressed ? '🔥' : '⚡' }}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
+                                    <span class="text-[10px] font-black uppercase tracking-wider text-blue-100">
+                                        {{ $hasProgressed ? "Continue Lesson • Unit #{$continueUnitNumber}" : 'Start First Unit • Unit #1' }}
+                                    </span>
+                                </div>
+                                <div class="text-sm font-extrabold text-white truncate">
+                                    {{ $continueSession->title }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-white text-indigo-700 flex items-center justify-center font-black shadow-md group-hover:translate-x-0.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.75" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+            @endif
+
+            {{-- Section Divider Label --}}
+            <div class="pt-2 pb-0.5 px-1 flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Subjects</span>
+                <span class="text-[10px] font-semibold text-slate-500">Tap to start Reels</span>
+            </div>
+
+            {{-- ========================================================= --}}
+            {{-- VERTICALLY STACKED CUTE CATEGORY RIBBONS                  --}}
+            {{-- ========================================================= --}}
             @foreach($categories as $key => $label)
                 @php
-                    $count = \App\Models\PscmSession::where('status', 'published')->where('category', $key)->count();
+                    $count = (int) ($categoryCounts[$key] ?? 0);
+                    $style = $categoryStyles[$key] ?? ['icon' => '📚', 'bg' => 'from-slate-700/40 to-slate-800/30', 'border' => 'border-white/15', 'badge' => 'bg-white/10 text-slate-200'];
                 @endphp
-                <a href="{{ route('learner.pscm.index', ['category' => $key]) }}" 
-                   class="px-4 py-2 rounded-2xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 {{ $selectedCategory === $key ? 'bg-indigo-600 text-white shadow-md shadow-indigo-100' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100' }}">
-                    <span>{{ $key }}</span>
-                    <span class="text-[10px] opacity-75 font-mono">({{ $count }})</span>
-                </a>
-            @endforeach
-        </div>
-    </section>
 
-    @if(isset($continueSession))
-        <!-- Resume Learning Card (Always pick up where left off) -->
-        <section class="max-w-6xl mx-auto px-4 sm:px-6 mb-8 w-full">
-            <div style="background: linear-gradient(135deg, #0052FF 0%, #3730A3 50%, #1E1B4B 100%); color: #ffffff;" 
-                 class="rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-900/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden border border-indigo-400/40">
-                <div class="absolute -right-10 -bottom-10 w-52 h-52 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="space-y-2 max-w-xl relative z-10">
-                    <div style="background-color: rgba(255, 255, 255, 0.2); color: #ffffff;" 
-                         class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider backdrop-blur-md">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Continue Practice</span>
-                    </div>
-                    <h2 style="color: #ffffff;" class="text-xl sm:text-2xl font-black tracking-tight leading-snug">
-                        Unit #{{ $continueUnitNumber }}: {{ $continueSession->title }}
-                    </h2>
-                    <p style="color: #E0E7FF;" class="text-xs sm:text-sm font-medium">
-                        {{ $continueSession->category ?? 'GK' }} • Pick up seamlessly from where you left off.
-                    </p>
-                </div>
-                <div class="relative z-10 flex-shrink-0 w-full md:w-auto">
-                    <a href="{{ route('learner.pscm.continue') }}" 
-                       style="background-color: #FFD200; color: #020617;"
-                       class="w-full md:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 font-black text-sm sm:text-base rounded-2xl shadow-lg shadow-black/20 hover:scale-[1.02] active:scale-95 transition border border-yellow-300">
-                        <span>Resume Unit #{{ $continueUnitNumber }}</span>
-                        <span class="text-lg">➔</span>
+                @if($count > 0)
+                    <a href="{{ route('learner.pscm.category.start', ['category' => $key]) }}"
+                       class="group flex items-center justify-between gap-3 w-full px-3.5 py-3 rounded-2xl bg-gradient-to-r {{ $style['bg'] }} border {{ $style['border'] }} backdrop-blur-md hover:brightness-110 transition active:scale-[0.98] shadow-sm">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-10 h-10 rounded-xl bg-black/30 border border-white/10 flex items-center justify-center text-lg shrink-0">
+                                {{ $style['icon'] }}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-[13.5px] font-extrabold text-white truncate leading-snug">
+                                    {{ $label }}
+                                </div>
+                                <div class="text-[11px] font-semibold text-white/55">
+                                    Unit 1 → {{ $count }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold {{ $style['badge'] }}">
+                                {{ $count }} {{ $count === 1 ? 'Unit' : 'Units' }}
+                            </span>
+                            <svg class="w-4 h-4 text-white/60 group-hover:text-white group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </div>
                     </a>
-                </div>
-            </div>
-        </section>
-    @endif
-
-    <!-- Sessions Grid -->
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20 w-full flex-1">
-        @if($sessions->isEmpty())
-            <div class="bg-white rounded-3xl p-12 text-center border border-slate-200 shadow-sm max-w-md mx-auto my-10">
-                <span class="text-5xl block mb-4">📖</span>
-                <h3 class="text-lg font-bold text-slate-900">No lessons available yet</h3>
-                <p class="text-xs text-slate-500 mt-2">Lessons in this category are being prepared by the tutors. Check back soon or browse another category!</p>
-                <a href="{{ route('learner.pscm.index') }}" class="mt-6 inline-block px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-xs shadow-md shadow-indigo-100">
-                    View All Categories
-                </a>
-            </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($sessions as $session)
-                    @php
-                        $unitIndex = \App\Http\Controllers\Learner\PscmSessionController::getSessionUnitNumber($session);
-                        $isCurrent = isset($continueSession) && $continueSession->id === $session->id;
-                    @endphp
-                    <div class="bg-white rounded-3xl border {{ $isCurrent ? 'border-indigo-400 ring-2 ring-indigo-200' : 'border-slate-200/80' }} shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:-translate-y-1">
-                        
-                        <div class="p-6">
-                            {{-- Header meta --}}
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                                    <span class="font-black text-indigo-950">Unit #{{ $unitIndex }}</span>
-                                    <span class="text-indigo-300">•</span>
-                                    <span>{{ $categories[$session->category] ?? ($session->category ?? 'GK') }}</span>
-                                </span>
-                                @if($isCurrent)
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200 animate-pulse">
-                                        🎯 Up Next
-                                    </span>
-                                @else
-                                    <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1">
-                                        <span>⏱️ ~5 mins</span>
-                                    </span>
-                                @endif
+                @else
+                    <div class="flex items-center justify-between gap-3 w-full px-3.5 py-3 rounded-2xl bg-white/[0.03] border border-white/10 opacity-45 cursor-not-allowed">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-10 h-10 rounded-xl bg-black/30 border border-white/10 flex items-center justify-center text-lg shrink-0">
+                                {{ $style['icon'] }}
+                            </span>
+                            <div class="min-w-0">
+                                <div class="text-[13.5px] font-bold text-white/80 truncate leading-snug">
+                                    {{ $label }}
+                                </div>
+                                <div class="text-[10px] font-medium text-white/45">Coming soon</div>
                             </div>
-
-                            {{-- Title & Access Badge --}}
-                            <div class="mb-2 flex items-start justify-between gap-2">
-                                <h3 class="text-base font-black text-slate-900 group-hover:text-indigo-600 transition leading-snug flex-1">
-                                    <a href="{{ route('learner.pscm.show', $session->slug) }}">
-                                        {{ $session->title }}
-                                    </a>
-                                </h3>
-                                @if(($session->access_level ?? 'premium') === 'premium')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
-                                        👑 PRO
-                                    </span>
-                                @elseif($session->access_level === 'registered')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200 shrink-0">
-                                        👤 Member
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-                                        🎁 Free
-                                    </span>
-                                @endif
-                            </div>
-
-                            {{-- Hook Question Snippet --}}
-                            @if(is_array($session->hook_question) && isset($session->hook_question['question']))
-                                <p class="text-xs text-slate-500 line-clamp-2 italic bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                    "{{ $session->hook_question['question'] }}"
-                                </p>
-                            @endif
                         </div>
-
-                        {{-- Footer CTA --}}
-                        <div class="px-6 py-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
-                                <span>📝 OMR Test included</span>
-                            </div>
-                            <a href="{{ route('learner.pscm.show', $session->slug) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white font-bold text-xs shadow-sm transition {{ ($session->access_level ?? 'premium') === 'premium' ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700' : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700' }}">
-                                @if(($session->access_level ?? 'premium') === 'premium')
-                                    <span>👑 Open PRO Lesson</span>
-                                @elseif($session->access_level === 'registered')
-                                    <span>Start Lesson</span>
-                                @else
-                                    <span>Start Free</span>
-                                @endif
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                            </a>
-                        </div>
-
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/10 text-white/50">0</span>
                     </div>
-                @endforeach
-            </div>
+                @endif
+            @endforeach
 
-            @if($sessions->hasPages())
-                <div class="mt-10">
-                    {{ $sessions->links() }}
-                </div>
-            @endif
-        @endif
+        </div>
     </main>
-
-    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-400">
-        &copy; {{ date('Y') }} PSCRanker MicroLearning Engine. All Rights Reserved.
-    </footer>
-
 </body>
 </html>

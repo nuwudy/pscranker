@@ -138,10 +138,10 @@
 
                 {{-- Top Action Row --}}
                 <div class="flex items-center justify-between gap-2 pointer-events-auto">
-                    {{-- Back / Account --}}
-                    <a href="{{ auth()->check() ? route('account') : route('learner.pscm.index') }}"
+                    {{-- Back to Classes --}}
+                    <a href="{{ route('learner.pscm.index') }}"
                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white/95 hover:bg-white/15 transition text-[11px] font-bold shrink-0"
-                       title="Back to Dashboard">
+                       title="Back to Classes">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
                         </svg>
@@ -801,6 +801,7 @@
         const INITIAL_FEED_SESSIONS = @json($initialFeedSessions);
         const INITIAL_HAS_PREV = @json($hasPrevSession);
         const INITIAL_HAS_NEXT = @json($hasNextSession);
+        const ACTIVE_CATEGORY_FILTER = @json($activeCategoryFilter ?? null);
         const CSRF_TOKEN = @json(csrf_token());
 
         function pscmReelsApp() {
@@ -1131,7 +1132,8 @@
 
                 syncBrowserUrl(card) {
                     try {
-                        const newUrl = `/micro-learning/${card.sessionSlug}`;
+                        const catQuery = ACTIVE_CATEGORY_FILTER ? `?category=${encodeURIComponent(ACTIVE_CATEGORY_FILTER)}` : '';
+                        const newUrl = `/micro-learning/${card.sessionSlug}${catQuery}`;
                         window.history.replaceState({ slug: card.sessionSlug }, '', newUrl);
                         document.title = `${card.title} - PSC MicroLearning`;
                         localStorage.setItem('pscm_last_session_slug', card.sessionSlug);
@@ -1153,8 +1155,9 @@
                         if (this.loadingNext || !this.hasMoreNext || !this.sessions.length) return [];
                         this.loadingNext = true;
                         const anchor = this.sessions[this.sessions.length - 1].slug;
+                        const catParam = ACTIVE_CATEGORY_FILTER ? `&category=${encodeURIComponent(ACTIVE_CATEGORY_FILTER)}` : '';
                         try {
-                            const res = await fetch(`/micro-learning/feed/adjacent?slug=${encodeURIComponent(anchor)}&direction=next&limit=2`);
+                            const res = await fetch(`/micro-learning/feed/adjacent?slug=${encodeURIComponent(anchor)}&direction=next&limit=2${catParam}`);
                             const data = await res.json();
                             const loaded = data.sessions || [];
                             loaded.forEach(s => this.appendSessionData(s));
@@ -1172,8 +1175,9 @@
                         if (this.loadingPrev || !this.hasMorePrev || !this.sessions.length) return [];
                         this.loadingPrev = true;
                         const anchor = this.sessions[0].slug;
+                        const catParam = ACTIVE_CATEGORY_FILTER ? `&category=${encodeURIComponent(ACTIVE_CATEGORY_FILTER)}` : '';
                         try {
-                            const res = await fetch(`/micro-learning/feed/adjacent?slug=${encodeURIComponent(anchor)}&direction=prev&limit=1`);
+                            const res = await fetch(`/micro-learning/feed/adjacent?slug=${encodeURIComponent(anchor)}&direction=prev&limit=1${catParam}`);
                             const data = await res.json();
                             const loaded = data.sessions || [];
                             // Prepend in reverse so chronological order stays intact

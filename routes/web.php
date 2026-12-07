@@ -160,6 +160,7 @@ Route::prefix('admin/micro-learning')->name('admin.pscm.')->middleware('auth')->
 Route::prefix('micro-learning')->name('learner.pscm.')->group(function () {
     Route::get('/', [LearnerPscmSessionController::class, 'index'])->name('index');
     Route::get('/continue', [LearnerPscmSessionController::class, 'continueSession'])->name('continue');
+    Route::get('/category/{category}', [LearnerPscmSessionController::class, 'categoryStart'])->name('category.start');
     Route::get('/feed/adjacent', [LearnerPscmSessionController::class, 'adjacentFeed'])->name('feed.adjacent');
     Route::post('/track-active', [LearnerPscmSessionController::class, 'trackActive'])->name('track-active');
     Route::get('/{slug}', [LearnerPscmSessionController::class, 'show'])->name('show');

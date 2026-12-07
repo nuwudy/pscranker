@@ -58,7 +58,7 @@
             <div class="w-full max-w-[340px] grid grid-cols-2 gap-4">
 
                 {{-- 1. Classes --}}
-                <a href="{{ route('learner.pscm.continue') }}"
+                <a href="{{ route('learner.pscm.index') }}"
                    class="aspect-square rounded-3xl bg-white/[0.06] hover:bg-white/[0.11] backdrop-blur-xl border border-white/12 shadow-xl flex flex-col items-center justify-center gap-3.5 transition active:scale-95 group">
                     <span class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 shadow-lg shadow-indigo-500/30 flex items-center justify-center text-white group-hover:scale-105 transition">
                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

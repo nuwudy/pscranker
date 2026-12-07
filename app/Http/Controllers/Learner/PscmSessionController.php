@@ -99,10 +99,14 @@ class PscmSessionController extends Controller
     /**
      * Calculate 1-indexed sequential unit position of a session across the curriculum.
      */
-    public static function getSessionUnitNumber(PscmSession $session): int
+    public static function getSessionUnitNumber(PscmSession $session, ?string $category = null): int
     {
-        return PscmSession::where('status', 'published')
-            ->where(function ($q) use ($session) {
+        $query = PscmSession::where('status', 'published');
+        if ($category) {
+            $query->where('category', $category);
+        }
+
+        return $query->where(function ($q) use ($session) {
                 $q->where('created_at', '<', $session->created_at)
                   ->orWhere(function ($q2) use ($session) {
                       $q2->where('created_at', '=', $session->created_at)
@@ -127,34 +131,82 @@ class PscmSessionController extends Controller
         return redirect()->route('learner.pscm.show', $session->slug);
     }
 
+    /**
+     * Launch directly into Unit 1 of a specific category in the Reels player.
+     */
+    public function categoryStart(Request $request, string $category)
+    {
+        $validCategories = array_keys(PscmSession::CATEGORIES);
+        if (!in_array($category, $validCategories, true)) {
+            return redirect()->route('learner.pscm.index');
+        }
+
+        $firstSession = PscmSession::where('status', 'published')
+            ->where('category', $category)
+            ->orderBy('created_at', 'asc')
+            ->orderBy('id', 'asc')
+            ->first();
+
+        if (!$firstSession) {
+            return redirect()->route('learner.pscm.index')
+                ->with('info', "No units published in {$category} yet.");
+        }
+
+        return redirect()->route('learner.pscm.show', [
+            'slug' => $firstSession->slug,
+            'category' => $category,
+        ]);
+    }
+
     public function index(Request $request)
     {
         $categories = PscmSession::CATEGORIES;
-        $selectedCategory = $request->get('category');
-        
-        // Curriculum order is chronological: created_at ASC
-        $query = PscmSession::where('status', 'published')
-            ->orderBy('created_at', 'asc')
-            ->orderBy('id', 'asc');
 
-        if ($selectedCategory) {
-            $query->where('category', $selectedCategory);
+        // If a category query param is passed (e.g. from legacy links), jump straight into that category's Reels
+        $requestedCategory = $request->get('category');
+        if ($requestedCategory && array_key_exists($requestedCategory, $categories)) {
+            return $this->categoryStart($request, $requestedCategory);
         }
-        $sessions = $query->paginate(12)->withQueryString();
+
+        $categoryCounts = PscmSession::where('status', 'published')
+            ->selectRaw('category, COUNT(*) as total')
+            ->groupBy('category')
+            ->pluck('total', 'category');
 
         $continueSession = self::getContinueSession($request);
         $continueUnitNumber = $continueSession ? self::getSessionUnitNumber($continueSession) : 1;
-        $totalUnits = PscmSession::where('status', 'published')->count();
+        $totalUnits = (int) $categoryCounts->sum();
 
-        return view('learner.pscm_sessions.index', compact('sessions', 'categories', 'selectedCategory', 'continueSession', 'continueUnitNumber', 'totalUnits'));
+        $hasProgressed = $continueUnitNumber > 1
+            || (bool) session('pscm_last_session_slug')
+            || (bool) $request->cookie('pscm_last_slug')
+            || (auth()->check() && PscmUserAttempt::where('user_id', auth()->id())->whereNotNull('completed_at')->exists());
+
+        return view('learner.pscm_sessions.index', compact(
+            'categories',
+            'categoryCounts',
+            'continueSession',
+            'continueUnitNumber',
+            'totalUnits',
+            'hasProgressed'
+        ));
     }
 
     public function show(Request $request, $slug)
     {
         $session = PscmSession::where('slug', $slug)->where('status', 'published')->firstOrFail();
-        
-        // Find previous and next sessions strictly chronologically irrespective of category
-        $nextSession = PscmSession::where('status', 'published')
+
+        $activeCategoryFilter = $request->query('category');
+        if ($activeCategoryFilter && !array_key_exists($activeCategoryFilter, PscmSession::CATEGORIES)) {
+            $activeCategoryFilter = null;
+        }
+
+        // Find previous and next sessions chronologically (scoped to category if activeCategoryFilter is set)
+        $nextQuery = PscmSession::where('status', 'published');
+        if ($activeCategoryFilter) {
+            $nextQuery->where('category', $activeCategoryFilter);
+        }
+        $nextSession = $nextQuery
             ->where(function ($q) use ($session) {
                 $q->where('created_at', '>', $session->created_at)
                   ->orWhere(function ($q2) use ($session) {
@@ -166,7 +218,11 @@ class PscmSessionController extends Controller
             ->orderBy('id', 'asc')
             ->first();
 
-        $prevSession = PscmSession::where('status', 'published')
+        $prevQuery = PscmSession::where('status', 'published');
+        if ($activeCategoryFilter) {
+            $prevQuery->where('category', $activeCategoryFilter);
+        }
+        $prevSession = $prevQuery
             ->where(function ($q) use ($session) {
                 $q->where('created_at', '<', $session->created_at)
                   ->orWhere(function ($q2) use ($session) {
@@ -178,9 +234,13 @@ class PscmSessionController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
-        // Calculate unit numbering across global curriculum
-        $unitNumber = self::getSessionUnitNumber($session);
-        $totalUnits = PscmSession::where('status', 'published')->count();
+        // Calculate unit numbering (scoped to category if filtering, else global)
+        $unitNumber = self::getSessionUnitNumber($session, $activeCategoryFilter);
+        $totalQuery = PscmSession::where('status', 'published');
+        if ($activeCategoryFilter) {
+            $totalQuery->where('category', $activeCategoryFilter);
+        }
+        $totalUnits = $totalQuery->count();
 
         // Record student's current active session
         session([
@@ -216,7 +276,8 @@ class PscmSessionController extends Controller
             'lockReason',
             'initialFeedSessions',
             'hasPrevSession',
-            'hasNextSession'
+            'hasNextSession',
+            'activeCategoryFilter'
         ));
     }
 
@@ -277,18 +338,30 @@ class PscmSessionController extends Controller
         $slug = $request->query('slug');
         $direction = $request->query('direction', 'next');
         $limit = max(1, min(5, (int) $request->query('limit', 2)));
+        $category = $request->query('category');
+        if ($category && !array_key_exists($category, PscmSession::CATEGORIES)) {
+            $category = null;
+        }
 
         $anchor = PscmSession::where('slug', $slug)->where('status', 'published')->first();
         if (!$anchor) {
             return response()->json(['sessions' => [], 'has_more' => false], 404);
         }
 
-        $totalUnits = PscmSession::where('status', 'published')->count();
-        $anchorUnitNumber = self::getSessionUnitNumber($anchor);
+        $totalQuery = PscmSession::where('status', 'published');
+        if ($category) {
+            $totalQuery->where('category', $category);
+        }
+        $totalUnits = $totalQuery->count();
+        $anchorUnitNumber = self::getSessionUnitNumber($anchor, $category);
         $user = auth()->user();
 
         if ($direction === 'prev') {
-            $rows = PscmSession::where('status', 'published')
+            $qPrev = PscmSession::where('status', 'published');
+            if ($category) {
+                $qPrev->where('category', $category);
+            }
+            $rows = $qPrev
                 ->where(function ($q) use ($anchor) {
                     $q->where('created_at', '<', $anchor->created_at)
                       ->orWhere(function ($q2) use ($anchor) {
@@ -318,7 +391,11 @@ class PscmSessionController extends Controller
             ]);
         }
 
-        $rows = PscmSession::where('status', 'published')
+        $qNext = PscmSession::where('status', 'published');
+        if ($category) {
+            $qNext->where('category', $category);
+        }
+        $rows = $qNext
             ->where(function ($q) use ($anchor) {
                 $q->where('created_at', '>', $anchor->created_at)
                   ->orWhere(function ($q2) use ($anchor) {
