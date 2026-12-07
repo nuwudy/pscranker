@@ -530,7 +530,7 @@
                         {{-- ================================================= --}}
                         {{-- BOTTOM SWIPE UP HINT BAR                          --}}
                         {{-- ================================================= --}}
-                        <div class="relative z-20 mt-auto pb-16 sm:pb-4 pt-2 px-5 flex items-center justify-between text-[11px]"
+                        <div class="relative z-20 mt-auto pb-[124px] sm:pb-[68px] pt-2 px-5 flex items-center justify-between text-[11px]"
                              :class="card.type === 'video' ? 'bg-black/60 backdrop-blur-sm' : ''">
                             <span class="text-white/45 font-semibold truncate max-w-[55%]"
                                   x-text="getCardFooterLabel(card)"></span>
@@ -573,7 +573,7 @@
                      x-transition:leave="transition ease-in duration-150"
                      x-transition:leave-start="translate-y-0"
                      x-transition:leave-end="translate-y-full"
-                     class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-20 sm:pb-6 shadow-2xl max-h-[82dvh] flex flex-col">
+                     class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-24 sm:pb-6 shadow-2xl max-h-[82dvh] flex flex-col">
                     <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3.5 shrink-0"></div>
 
                     <div class="flex items-center justify-between mb-2.5 shrink-0">
@@ -778,6 +778,9 @@
                     </div>
                 </template>
             </div>
+
+            {{-- Floating Sticky Home & Support Bar --}}
+            <x-app-bottom-bar />
 
             {{-- Toast Notification --}}
             <div x-show="toastMessage"

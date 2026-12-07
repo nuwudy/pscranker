@@ -62,7 +62,7 @@
         @endif
 
         {{-- Stacked Ribbons Scroll Area --}}
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-24 sm:pb-8 space-y-2.5">
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-[136px] sm:pb-24 space-y-2.5">
 
             {{-- ========================================================= --}}
             {{-- TOP RESERVED RIBBON: FIRST UNIT / CONTINUE LESSON         --}}
@@ -159,6 +159,9 @@
             @endforeach
 
         </div>
+
+        {{-- Floating Sticky Home & Support Bar --}}
+        <x-app-bottom-bar />
     </main>
 </body>
 </html>

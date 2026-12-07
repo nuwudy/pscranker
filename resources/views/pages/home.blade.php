@@ -35,7 +35,7 @@
         <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/85 via-black/25 to-black/15"></div>
 
         {{-- Hero Content: Headline + Start Now Button ONLY --}}
-        <section class="relative z-20 flex flex-col items-center text-center px-6 pb-24 sm:pb-12">
+        <section class="relative z-20 flex flex-col items-center text-center px-6 pb-[136px] sm:pb-24">
             <h1 class="text-[28px] sm:text-[32px] font-extrabold text-white leading-[1.35] tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] mb-7 max-w-sm">
                 PSC റാങ്ക് ലിസ്റ്റുകൾ ഓരോന്നായി കീഴടക്കൂ
             </h1>
@@ -48,6 +48,9 @@
                 </svg>
             </a>
         </section>
+
+        {{-- Floating Sticky Home & Support Bar --}}
+        <x-app-bottom-bar />
 
     </main>
 </body>

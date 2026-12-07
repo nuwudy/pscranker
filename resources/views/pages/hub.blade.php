@@ -105,8 +105,11 @@
             </div>
         </section>
 
-        {{-- Bottom Spacer for Safe Area --}}
-        <div class="h-16 sm:h-4"></div>
+        {{-- Bottom Spacer above Sticky Bar --}}
+        <div class="h-[116px] sm:h-16"></div>
+
+        {{-- Floating Sticky Home & Support Bar --}}
+        <x-app-bottom-bar />
 
         {{-- ========================================================= --}}
         {{-- SLIDE-UP REVIEWS SHEET                                    --}}
@@ -114,7 +117,7 @@
         <div x-show="reviewsOpen"
              x-transition.opacity
              @click.self="reviewsOpen = false"
-             class="absolute inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-end"
+             class="absolute inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end"
              style="display: none;">
             <div x-show="reviewsOpen"
                  x-transition:enter="transition ease-out duration-200"
@@ -123,7 +126,7 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="translate-y-0"
                  x-transition:leave-end="translate-y-full"
-                 class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-20 sm:pb-6 max-h-[80dvh] flex flex-col">
+                 class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-24 sm:pb-6 max-h-[82dvh] flex flex-col">
                 <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3.5 shrink-0"></div>
                 <div class="flex items-center justify-between mb-4 shrink-0">
                     <h2 class="text-base font-extrabold text-white">⭐ Student Reviews</h2>
