@@ -208,7 +208,7 @@
                         {{-- CARD TYPE: LOCKED UNIT (3-TIER GATING)            --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'locked'">
-                            <div class="flex-1 flex flex-col justify-center items-center text-center px-6 pt-20 pb-14 pr-14 relative z-10">
+                            <div class="flex-1 flex flex-col justify-center items-center text-center px-6 pt-20 pb-14 relative z-10">
                                 <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center text-4xl mb-5 shadow-2xl shadow-amber-500/30 border border-white/20">
                                     🔒
                                 </div>
@@ -259,7 +259,7 @@
                         {{-- CARD TYPE: HOOK QUESTION (UNIT START CARD)        --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'hook'">
-                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-16 pr-16 relative z-10 overflow-hidden">
+                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-14 relative z-10 overflow-hidden">
                                 <div class="mb-3 flex items-center gap-2 flex-wrap">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/35 text-indigo-200 text-[10px] font-black uppercase tracking-wider">
                                         🎯 Previous PSC Question
@@ -300,27 +300,47 @@
                         </template>
 
                         {{-- ================================================= --}}
-                        {{-- CARD TYPE: EXPLAINER VIDEO                        --}}
+                        {{-- CARD TYPE: EXPLAINER VIDEO (FULL-BLEED 9:16 REEL) --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'video'">
-                            <div class="flex-1 flex flex-col justify-center px-4 pt-20 pb-16 pr-14 relative z-10">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-200 text-[10px] font-black uppercase tracking-wider w-fit mb-2.5">
-                                    🎬 Video Insight
-                                </span>
-                                <h2 class="text-lg font-extrabold text-white mb-4 leading-snug" x-text="card.title"></h2>
+                            <div class="absolute inset-0 w-full h-full bg-black overflow-hidden">
+                                {{-- Native uploaded video: object-cover fills 9:16 vertically & crops 16:9 sides cleanly --}}
+                                <template x-if="card.payload.video_url && !isYouTube(card.payload.video_url)">
+                                    <video class="absolute inset-0 w-full h-full object-cover"
+                                           controls
+                                           playsinline
+                                           preload="metadata"
+                                           :src="card.payload.video_url"></video>
+                                </template>
 
-                                <div class="w-full aspect-video rounded-2xl overflow-hidden shadow-2xl bg-black border border-white/15 flex items-center justify-center">
-                                    <template x-if="card.payload.video_url && isYouTube(card.payload.video_url)">
-                                        <iframe class="w-full h-full"
+                                {{-- YouTube Shorts (native 9:16) --}}
+                                <template x-if="card.payload.video_url && isYouTube(card.payload.video_url) && isYouTubeShort(card.payload.video_url)">
+                                    <iframe class="absolute inset-0 w-full h-full"
+                                            :src="getYouTubeEmbedUrl(card.payload.video_url)"
+                                            title="Video Explanation"
+                                            frameborder="0"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen></iframe>
+                                </template>
+
+                                {{-- Standard 16:9 YouTube converted to 9:16 full-height center crop --}}
+                                <template x-if="card.payload.video_url && isYouTube(card.payload.video_url) && !isYouTubeShort(card.payload.video_url)">
+                                    <div class="absolute inset-0 overflow-hidden bg-black">
+                                        <iframe class="absolute top-0 left-1/2 -translate-x-1/2 h-full aspect-video max-w-none"
                                                 :src="getYouTubeEmbedUrl(card.payload.video_url)"
                                                 title="Video Explanation"
                                                 frameborder="0"
                                                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                                 allowfullscreen></iframe>
-                                    </template>
-                                    <template x-if="card.payload.video_url && !isYouTube(card.payload.video_url)">
-                                        <video class="w-full h-full object-cover" controls playsinline :src="card.payload.video_url"></video>
-                                    </template>
+                                    </div>
+                                </template>
+
+                                {{-- Subtle bottom Reels caption overlay (pointer-events-none so video controls stay clickable) --}}
+                                <div class="pointer-events-none absolute inset-x-0 bottom-12 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 pt-12 pb-3 z-10">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-400/40 text-rose-100 text-[10px] font-black uppercase tracking-wider mb-1.5 backdrop-blur-sm">
+                                        🎬 Video Insight
+                                    </span>
+                                    <h2 class="text-sm font-extrabold text-white drop-shadow leading-snug line-clamp-2" x-text="card.title"></h2>
                                 </div>
                             </div>
                         </template>
@@ -329,7 +349,7 @@
                         {{-- CARD TYPE: VISUAL CONCEPT ANCHOR                  --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'visual'">
-                            <div class="flex-1 flex flex-col justify-center px-4 pt-20 pb-16 pr-14 relative z-10">
+                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-14 relative z-10">
                                 {{-- Blurred backdrop image --}}
                                 <img :src="card.payload.image_url"
                                      class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-15 blur-2xl scale-110 -z-10"
@@ -356,7 +376,7 @@
                         {{-- CARD TYPE: LESSON FLASH CARD (AUTO-CHUNKED)       --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'lesson'">
-                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-16 pr-16 relative z-10 overflow-hidden">
+                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-14 relative z-10 overflow-hidden">
                                 <div class="flex items-center justify-between gap-2 mb-3">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 text-[10px] font-black uppercase tracking-wider">
                                         📖 Key Facts <span x-text="`${card.payload.chunkIndex + 1}/${card.payload.totalChunks}`"></span>
@@ -376,7 +396,7 @@
                         {{-- CARD TYPE: PRACTICE MCQ (1 PER SCREEN)            --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'practice'">
-                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-16 pr-16 relative z-10 overflow-hidden">
+                            <div class="flex-1 flex flex-col justify-center px-5 pt-20 pb-14 relative z-10 overflow-hidden">
                                 <div class="flex items-center gap-2 mb-3">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/35 text-sky-200 text-[10px] font-black uppercase tracking-wider"
                                           x-text="`⚡ Practice ${card.payload.mcqIndex + 1} of ${card.payload.totalMcqs}`"></span>
@@ -418,7 +438,7 @@
                         {{-- CARD TYPE: OMR GATE / UNIT COMPLETION CARD        --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'omr_gate'">
-                            <div class="flex-1 flex flex-col justify-center items-center text-center px-6 pt-20 pb-16 pr-16 relative z-10">
+                            <div class="flex-1 flex flex-col justify-center items-center text-center px-6 pt-20 pb-14 relative z-10">
 
                                 {{-- State A: OMR Not Yet Completed --}}
                                 <template x-if="!getSessionState(card.sessionSlug).omrCompleted">
@@ -497,48 +517,10 @@
                         </template>
 
                         {{-- ================================================= --}}
-                        {{-- INSTAGRAM-STYLE RIGHT-SIDE ACTION RAIL            --}}
-                        {{-- ================================================= --}}
-                        <div class="absolute right-2.5 bottom-16 z-20 flex flex-col items-center gap-3.5">
-                            {{-- Quick Jump to OMR (only on unlocked non-OMR cards) --}}
-                            <template x-if="card.type !== 'locked' && card.type !== 'omr_gate'">
-                                <button @click="jumpToSessionOmr(card.sessionSlug)"
-                                        class="flex flex-col items-center gap-1 group"
-                                        title="Skip to OMR Test">
-                                    <span class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-base group-hover:bg-rose-500/30 group-hover:border-rose-400/40 transition active:scale-90">
-                                        📝
-                                    </span>
-                                    <span class="text-[9px] font-bold text-white/75">OMR</span>
-                                </button>
-                            </template>
-
-                            {{-- Share Unit --}}
-                            <button @click="shareUnit(card)"
-                                    class="flex flex-col items-center gap-1 group"
-                                    title="Share this Unit">
-                                <span class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:bg-white/20 transition active:scale-90">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-                                    </svg>
-                                </span>
-                                <span class="text-[9px] font-bold text-white/75">Share</span>
-                            </button>
-
-                            {{-- Catalog --}}
-                            <a href="{{ route('learner.pscm.index') }}"
-                               class="flex flex-col items-center gap-1 group"
-                               title="All Units Catalog">
-                                <span class="w-10 h-10 rounded-full bg-black/45 backdrop-blur-md border border-white/15 flex items-center justify-center text-base group-hover:bg-white/20 transition active:scale-90">
-                                    📚
-                                </span>
-                                <span class="text-[9px] font-bold text-white/75">Units</span>
-                            </a>
-                        </div>
-
-                        {{-- ================================================= --}}
                         {{-- BOTTOM SWIPE UP HINT BAR                          --}}
                         {{-- ================================================= --}}
-                        <div class="relative z-10 pb-3.5 pt-1 px-5 flex items-center justify-between text-[11px]">
+                        <div class="relative z-20 mt-auto pb-[calc(1rem+env(safe-area-inset-bottom,8px))] pt-2 px-5 flex items-center justify-between text-[11px]"
+                             :class="card.type === 'video' ? 'bg-black/60 backdrop-blur-sm' : ''">
                             <span class="text-white/45 font-semibold truncate max-w-[55%]"
                                   x-text="getCardFooterLabel(card)"></span>
 
@@ -580,10 +562,10 @@
                      x-transition:leave="transition ease-in duration-150"
                      x-transition:leave-start="translate-y-0"
                      x-transition:leave-end="translate-y-full"
-                     class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl p-5 pb-6 shadow-2xl max-h-[65%] flex flex-col">
-                    <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
+                     class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-[calc(1.75rem+env(safe-area-inset-bottom,16px))] shadow-2xl max-h-[78dvh] flex flex-col">
+                    <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3.5 shrink-0"></div>
 
-                    <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center justify-between mb-2.5 shrink-0">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black"
                               :class="explanationSheet.isCorrect
                                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
@@ -595,16 +577,16 @@
                         </button>
                     </div>
 
-                    <div class="text-xs text-slate-400 font-semibold mb-2">
+                    <div class="text-xs text-slate-400 font-semibold mb-2.5 shrink-0">
                         Correct Option:
                         <span class="text-emerald-300 font-bold" x-html="renderInlineMath(explanationSheet.correctOptionText)"></span>
                     </div>
 
-                    <div class="overflow-y-auto text-[13px] text-slate-200 leading-relaxed bg-white/[0.05] border border-white/10 rounded-2xl p-3.5 mb-4"
+                    <div class="flex-1 min-h-0 overflow-y-auto text-[13px] text-slate-200 leading-relaxed bg-white/[0.05] border border-white/10 rounded-2xl p-3.5 mb-4"
                          x-html="renderInlineMath(explanationSheet.explanation)"></div>
 
                     <button @click="explanationSheet.open = false; scrollByCard(1)"
-                            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black text-xs shadow-lg transition active:scale-95">
+                            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-600 text-white font-black text-xs shadow-lg transition active:scale-95 shrink-0">
                         Continue to Next Card ↑
                     </button>
                 </div>
@@ -1607,11 +1589,18 @@
                     return url.includes('youtube.com') || url.includes('youtu.be');
                 },
 
+                isYouTubeShort(url) {
+                    if (!url) return false;
+                    return url.includes('/shorts/');
+                },
+
                 getYouTubeEmbedUrl(url) {
                     if (!url) return '';
                     let videoId = '';
-                    if (url.includes('youtu.be/')) {
-                        videoId = url.split('youtu.be/')[1]?.split('?')[0];
+                    if (url.includes('/shorts/')) {
+                        videoId = url.split('/shorts/')[1]?.split(/[?&/]/)[0];
+                    } else if (url.includes('youtu.be/')) {
+                        videoId = url.split('youtu.be/')[1]?.split(/[?&/]/)[0];
                     } else if (url.includes('youtube.com/watch')) {
                         const match = url.match(/[?&]v=([^&]+)/);
                         videoId = match ? match[1] : '';
