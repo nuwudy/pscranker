@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ $session->title }} - PSC MicroLearning</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js"></script>
@@ -530,7 +530,7 @@
                         {{-- ================================================= --}}
                         {{-- BOTTOM SWIPE UP HINT BAR                          --}}
                         {{-- ================================================= --}}
-                        <div class="relative z-20 mt-auto pb-[calc(1rem+env(safe-area-inset-bottom,8px))] pt-2 px-5 flex items-center justify-between text-[11px]"
+                        <div class="relative z-20 mt-auto pb-16 sm:pb-4 pt-2 px-5 flex items-center justify-between text-[11px]"
                              :class="card.type === 'video' ? 'bg-black/60 backdrop-blur-sm' : ''">
                             <span class="text-white/45 font-semibold truncate max-w-[55%]"
                                   x-text="getCardFooterLabel(card)"></span>
@@ -573,7 +573,7 @@
                      x-transition:leave="transition ease-in duration-150"
                      x-transition:leave-start="translate-y-0"
                      x-transition:leave-end="translate-y-full"
-                     class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-[calc(1.75rem+env(safe-area-inset-bottom,16px))] shadow-2xl max-h-[78dvh] flex flex-col">
+                     class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-20 sm:pb-6 shadow-2xl max-h-[82dvh] flex flex-col">
                     <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3.5 shrink-0"></div>
 
                     <div class="flex items-center justify-between mb-2.5 shrink-0">
@@ -662,7 +662,7 @@
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-white/10 space-y-3">
+                        <div class="pt-4 pb-16 sm:pb-2 border-t border-white/10 space-y-3">
                             <div class="flex justify-between items-center gap-2">
                                 <button @click="currentOmrQ = Math.max(0, currentOmrQ - 1)"
                                         :disabled="currentOmrQ === 0"
@@ -765,7 +765,7 @@
                         </div>
 
                         {{-- Sticky Footer --}}
-                        <div class="p-4 bg-slate-900 border-t border-white/10 flex items-center gap-2.5 shrink-0">
+                        <div class="px-4 pt-4 pb-20 sm:pb-4 bg-slate-900 border-t border-white/10 flex items-center gap-2.5 shrink-0">
                             <button @click="closeOmrModal()"
                                     class="px-4 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition">
                                 Back to Feed

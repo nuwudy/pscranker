@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PSCRanker — Menu</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,7 +106,7 @@
         </section>
 
         {{-- Bottom Spacer for Safe Area --}}
-        <div class="pb-[env(safe-area-inset-bottom,16px)] h-4"></div>
+        <div class="h-16 sm:h-4"></div>
 
         {{-- ========================================================= --}}
         {{-- SLIDE-UP REVIEWS SHEET                                    --}}
@@ -123,7 +123,7 @@
                  x-transition:leave="transition ease-in duration-150"
                  x-transition:leave-start="translate-y-0"
                  x-transition:leave-end="translate-y-full"
-                 class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,14px))] max-h-[75dvh] flex flex-col">
+                 class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-20 sm:pb-6 max-h-[80dvh] flex flex-col">
                 <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3.5 shrink-0"></div>
                 <div class="flex items-center justify-between mb-4 shrink-0">
                     <h2 class="text-base font-extrabold text-white">⭐ Student Reviews</h2>

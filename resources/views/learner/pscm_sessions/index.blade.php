@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Classes — PSCRanker Micro-Learning</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,7 +62,7 @@
         @endif
 
         {{-- Stacked Ribbons Scroll Area --}}
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,14px))] space-y-2.5">
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-24 sm:pb-8 space-y-2.5">
 
             {{-- ========================================================= --}}
             {{-- TOP RESERVED RIBBON: FIRST UNIT / CONTINUE LESSON         --}}
