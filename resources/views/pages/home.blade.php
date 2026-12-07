@@ -1,407 +1,195 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="ml" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PSCRanker — PSC റാങ്ക് ലിസ്റ്റുകൾ ഓരോന്നായി കീഴടക്കൂ</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+Malayalam:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-black text-white antialiased h-[100dvh] w-screen overflow-hidden flex items-center justify-center sm:bg-gradient-to-br sm:from-slate-950 sm:via-slate-900 sm:to-indigo-950"
+      x-data="{ reviewsOpen: false }">
 
-@section('title', 'PSCRanker.com — Crack Kerala PSC with Super Speed!')
+    {{-- Single-Screen App Frame (Full-bleed on mobile, 9:16 stage on desktop) --}}
+    <main class="relative w-full h-full sm:w-[430px] sm:h-[92dvh] sm:max-h-[860px] sm:rounded-[32px] sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] sm:border sm:border-white/15 overflow-hidden bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 flex flex-col justify-between">
 
-@section('content')
+        {{-- ========================================================= --}}
+        {{-- VERTICAL VIDEO HERO BACKGROUND (9:16 FULL-BLEED)          --}}
+        {{-- Drop your vertical video at: public/videos/hero.mp4       --}}
+        {{-- ========================================================= --}}
+        <video class="absolute inset-0 w-full h-full object-cover z-0"
+               autoplay
+               muted
+               loop
+               playsinline
+               preload="auto">
+            <source src="{{ asset('videos/hero.mp4') }}" type="video/mp4">
+        </video>
 
-<!-- HERO SECTION: Matching Behance Mockup Exactly -->
-<section class="relative pt-6 sm:pt-10 pb-16 overflow-hidden">
-    
-    <!-- Dynamic Lightning and Radial Background Atmosphere -->
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[650px] pointer-events-none -z-10">
-        <div class="absolute -top-24 left-1/4 w-96 h-96 bg-blue-400/15 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-yellow-300/20 rounded-full blur-3xl"></div>
-    </div>
+        {{-- Cinematic Dark Gradient Scrim for Crisp Readability --}}
+        <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/65 via-black/30 to-black/85"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Hero Grid: Left Content & Right Mascot -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center min-h-[520px]">
-            
-            <!-- Left Hero Content (Cols 7) -->
-            <div class="lg:col-span-7 flex flex-col justify-center text-left z-10">
-                
-                <!-- Value Pill -->
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0052FF] text-xs font-black uppercase tracking-wider mb-5 w-fit shadow-xs">
-                    <span class="text-amber-500 text-sm">⚡</span>
-                    <span>സിലബസ് യൂണിറ്റുകൾ തിരിച്ച് പഠിക്കാം • UNIT BY UNIT COURSE</span>
-                </div>
+        {{-- ========================================================= --}}
+        {{-- TOP BAR: TWO BUTTONS (LOGIN & REGISTER)                   --}}
+        {{-- ========================================================= --}}
+        <header class="relative z-20 pt-[calc(1rem+env(safe-area-inset-top,0px))] px-5 flex items-center justify-end gap-2.5">
+            @guest
+                <a href="{{ route('login') }}"
+                   class="px-5 py-2.5 rounded-full bg-white/12 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white text-xs font-extrabold tracking-wide transition active:scale-95">
+                    Login
+                </a>
+                <a href="{{ route('register') }}"
+                   class="px-5 py-2.5 rounded-full bg-white hover:bg-slate-100 text-slate-950 text-xs font-extrabold tracking-wide shadow-lg shadow-black/25 transition active:scale-95">
+                    Register
+                </a>
+            @else
+                <a href="{{ route('account') }}"
+                   class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-extrabold tracking-wide transition active:scale-95">
+                    My Account
+                </a>
+                <a href="{{ route('logout') }}"
+                   class="px-4 py-2.5 rounded-full bg-rose-500/20 hover:bg-rose-500/30 backdrop-blur-md border border-rose-400/30 text-rose-100 text-xs font-extrabold tracking-wide transition active:scale-95">
+                    Logout
+                </a>
+            @endguest
+        </header>
 
-                <!-- Main Bold Headline: Punchy, Uncrowded 2-line Powerhouse -->
-                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black text-slate-950 tracking-tight leading-[1.1] uppercase">
-                    CRACK KERALA PSC <br class="hidden sm:block">
-                    WITH <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#0052FF] via-blue-600 to-amber-500">SUPER SPEED!</span>
-                </h1>
+        {{-- ========================================================= --}}
+        {{-- HERO CENTER: HEADLINE + START NOW BUTTON                  --}}
+        {{-- ========================================================= --}}
+        <section class="relative z-20 flex-1 flex flex-col items-center justify-end text-center px-6 pb-8">
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold text-white leading-[1.35] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.75)] mb-6 max-w-sm">
+                PSC റാങ്ക് ലിസ്റ്റുകൾ ഓരോന്നായി കീഴടക്കൂ
+            </h1>
 
-                <!-- Crisp, High-Converting Subtitle -->
-                <p class="text-base sm:text-lg font-medium text-slate-600 mt-4 leading-relaxed max-w-xl">
-                    Master syllabus units through 10-minute micro-capsules. Practice real OMR exams, dodge negative marks, and accelerate your rank.
-                </p>
-
-                <!-- Primary and Secondary CTA Buttons -->
-                <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                    <!-- Primary CTA launching Next/Resume Course Unit -->
-                    <a 
-                        href="{{ route('learner.pscm.continue') }}" 
-                        class="px-8 sm:px-10 py-4 sm:py-4.5 bg-[#0052FF] hover:bg-[#003ECC] text-white font-black text-base sm:text-lg rounded-full shadow-xl shadow-blue-500/35 hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3 border-2 border-[#FFD200] group"
-                    >
-                        @if(isset($continueUnitNumber) && $continueUnitNumber > 1)
-                            <span>CONTINUE FROM UNIT #{{ $continueUnitNumber }}</span>
-                        @else
-                            <span>START FROM UNIT #1</span>
-                        @endif
-                        <span class="text-yellow-300 group-hover:translate-x-1.5 transition-transform text-2xl font-black">➔</span>
-                    </a>
-
-                    <!-- Secondary CTA for 7 PSC Subjects -->
-                    <a 
-                        href="#special-subjects" 
-                        class="px-6 py-4 bg-white hover:bg-slate-100 text-slate-900 font-black text-sm sm:text-base rounded-full border-2 border-slate-200 shadow-sm hover:shadow transition flex items-center justify-center gap-2"
-                    >
-                        <span>📚 7 Core PSC Subjects</span>
-                    </a>
-                </div>
-
-                <!-- Unit <> Unit Roadmap Micro-Pill -->
-                <div class="mt-6 flex items-center gap-2 text-xs font-bold text-slate-500">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span>Sequential Units (Unit 1 ➔ Unit 2 ➔ Unit 3) • Free &amp; PRO Tracks</span>
-                </div>
-
-                <!-- Mini Mascot Badges / Key Metrics -->
-                <div class="mt-8 pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-lg">
-                    <div>
-                        <div class="text-xl sm:text-2xl font-black text-[#0052FF]">10-Min</div>
-                        <div class="text-xs font-semibold text-slate-500">Bite-Sized Units</div>
-                    </div>
-                    <div>
-                        <div class="text-xl sm:text-2xl font-black text-red-600">-0.33</div>
-                        <div class="text-xs font-semibold text-slate-500">Strict PSC Marking</div>
-                    </div>
-                    <div>
-                        <div class="text-xl sm:text-2xl font-black text-amber-500">Free + PRO</div>
-                        <div class="text-xs font-semibold text-slate-500">Flexible Access</div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Right Hero Mascot & Dynamic Comic Accents (Cols 5) -->
-            <div class="lg:col-span-5 relative flex justify-center items-center">
-                
-                <!-- Comic Energy Lightning / Starburst Backdrop -->
-                <div class="absolute inset-0 flex items-center justify-center -z-10">
-                    <div class="w-[360px] sm:w-[460px] h-[360px] sm:h-[460px] rounded-full bg-gradient-to-tr from-blue-100 via-yellow-100 to-white opacity-80 animate-spin-slow"></div>
-                </div>
-
-                <!-- Floating Question Sheets (matching Behance graphic) -->
-                <div class="absolute -top-4 -left-4 sm:left-2 bg-white/95 backdrop-blur-sm p-3 rounded-2xl shadow-xl border-2 border-blue-100 rotate-[-12deg] animate-float-slow z-20">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-blue-100 text-[#0052FF] flex items-center justify-center font-black text-xs">PSC</div>
-                        <div class="text-left">
-                            <div class="text-[11px] font-black text-slate-800">1907 SJPS?</div>
-                            <div class="text-[9px] font-bold text-emerald-600">✓ അയ്യൻകാളി +1.00</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="absolute bottom-6 -right-2 sm:right-0 bg-white/95 backdrop-blur-sm p-3 rounded-2xl shadow-xl border-2 border-yellow-200 rotate-[10deg] animate-float-reverse z-20">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-yellow-100 text-yellow-800 flex items-center justify-center font-black text-xs">EXAM</div>
-                        <div class="text-left">
-                            <div class="text-[11px] font-black text-slate-800">Negative Avoided!</div>
-                            <div class="text-[9px] font-bold text-red-500">🚫 Trap Dodged</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Mascot Illustration Image -->
-                <div class="relative z-10 w-full max-w-[380px] sm:max-w-[440px] rounded-3xl p-2 group">
-                    <img 
-                        src="{{ asset('storage/media/images/psc-ranker-3-1789308446.webp') }}" 
-                        onerror="this.onerror=null; this.src='{{ asset('images/psc-ranker-3-1789308446.webp') }}'"
-                        alt="Kerala PSC Candidate Super Speed Runner" 
-                        class="w-full h-auto object-contain rounded-3xl shadow-2xl border-4 border-white transition-transform duration-300 group-hover:scale-[1.01] bg-white"
-                    >
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-</section>
-
-<!-- 6 OFFICIAL KERALA PSC SPECIAL SUBJECTS -->
-<section id="special-subjects" class="py-16 sm:py-20 bg-gradient-to-b from-slate-50 via-white to-slate-50 border-b border-slate-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <!-- Section Header -->
-        <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100 text-[#0052FF] text-xs font-black uppercase tracking-wider mb-3 shadow-sm border border-blue-200">
-                <span>🎯 Official Kerala PSC Syllabus 2026</span>
-            </span>
-            <h2 class="text-3xl sm:text-5xl font-black text-slate-950 tracking-tight">
-                7 PSC Special Subjects
-            </h2>
-            <p class="text-base sm:text-lg font-semibold text-slate-600 mt-3">
-                പ്രത്യേക പാഠങ്ങൾ — സിലബസ് അടിസ്ഥാനമാക്കി ഓരോ വിഷയവും യൂണിറ്റുകളായി തിരിച്ച് പഠിക്കാം. Diagnostic Test ➔ Media Lesson ➔ MCQs ➔ Authentic OMR Test!
-            </p>
-        </div>
-
-        <!-- 7 Subject Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            @php
-                $subjectThemes = [
-                    'english' => [
-                        'emoji' => '📖',
-                        'gradient' => 'from-blue-600 to-indigo-600',
-                        'bg_light' => 'bg-blue-50/80',
-                        'border' => 'border-blue-200',
-                        'accent' => 'text-[#0052FF]',
-                        'button_bg' => 'bg-[#0052FF] hover:bg-blue-700',
-                        'features' => ['Grammar Rules & Tenses', 'Active & Passive Voice', 'Idioms, Phrasal Verbs & PYQs'],
-                    ],
-                    'maths' => [
-                        'emoji' => '🧮',
-                        'gradient' => 'from-amber-500 to-orange-600',
-                        'bg_light' => 'bg-amber-50/80',
-                        'border' => 'border-amber-200',
-                        'accent' => 'text-amber-700',
-                        'button_bg' => 'bg-amber-600 hover:bg-amber-700',
-                        'features' => ['Speed Math Short Tricks', 'BODMAS, Percentage & Ratio', 'Time & Work, Reasoning Series'],
-                    ],
-                    'science' => [
-                        'emoji' => '🔬',
-                        'gradient' => 'from-emerald-500 to-teal-600',
-                        'bg_light' => 'bg-emerald-50/80',
-                        'border' => 'border-emerald-200',
-                        'accent' => 'text-emerald-700',
-                        'button_bg' => 'bg-emerald-600 hover:bg-emerald-700',
-                        'features' => ['SCERT Standard 5-10 Topics', 'Human Body & Diseases', 'Physics & Chemistry PYQs'],
-                    ],
-                    'history' => [
-                        'emoji' => '🏛️',
-                        'gradient' => 'from-purple-600 to-fuchsia-700',
-                        'bg_light' => 'bg-purple-50/80',
-                        'border' => 'border-purple-200',
-                        'accent' => 'text-purple-700',
-                        'button_bg' => 'bg-purple-700 hover:bg-purple-800',
-                        'features' => ['Kerala Renaissance Leaders', 'Freedom Movement in Kerala', 'Travancore & Cochin History'],
-                    ],
-                    'geography' => [
-                        'emoji' => '🌍',
-                        'gradient' => 'from-teal-600 to-cyan-700',
-                        'bg_light' => 'bg-teal-50/80',
-                        'border' => 'border-teal-200',
-                        'accent' => 'text-teal-800',
-                        'button_bg' => 'bg-teal-700 hover:bg-teal-800',
-                        'features' => ['44 Kerala Rivers & Dams', 'Western Ghats & Sanctuaries', 'Districts & Physical Features'],
-                    ],
-                    'current-affairs' => [
-                        'emoji' => '📰',
-                        'gradient' => 'from-rose-600 to-pink-700',
-                        'bg_light' => 'bg-rose-50/80',
-                        'border' => 'border-rose-200',
-                        'accent' => 'text-rose-700',
-                        'button_bg' => 'bg-rose-600 hover:bg-rose-700',
-                        'features' => ['Monthly Kerala Current Affairs', 'Awards, Sports & Honors', 'Indian Constitution & PYQ GK'],
-                    ],
-                    'map-study' => [
-                        'emoji' => '🌐',
-                        'gradient' => 'from-indigo-600 to-blue-700',
-                        'bg_light' => 'bg-indigo-50/80',
-                        'border' => 'border-indigo-200',
-                        'accent' => 'text-indigo-800',
-                        'button_bg' => 'bg-indigo-600 hover:bg-indigo-700',
-                        'features' => ['3D Globe Spatial Cognition', 'WWII & Historical Invasions', 'Red Sea & Kerala Relief Gaps'],
-                    ],
-                ];
-            @endphp
-
-            @foreach($categories as $category)
-                @php
-                    $theme = $subjectThemes[$category->slug] ?? [
-                        'emoji' => '📚',
-                        'gradient' => 'from-blue-600 to-indigo-600',
-                        'bg_light' => 'bg-slate-50',
-                        'border' => 'border-slate-200',
-                        'accent' => 'text-slate-900',
-                        'button_bg' => 'bg-blue-600 hover:bg-blue-700',
-                        'features' => ['Syllabus Based Lessons', 'Interactive Practice Sets', 'Real OMR Negative Marking'],
-                    ];
-                @endphp
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border-2 {{ $theme['border'] }} shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 flex flex-col justify-between group relative overflow-hidden">
-                    
-                    <!-- Decorative top accent bar -->
-                    <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r {{ $theme['gradient'] }}"></div>
-
-                    <div>
-                        <!-- Header with Emoji Icon & Unit Count Badge -->
-                        <div class="flex items-center justify-between mb-5">
-                            <div class="w-14 h-14 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
-                                {{ $theme['emoji'] }}
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full {{ $theme['bg_light'] }} {{ $theme['accent'] }} text-xs font-black border {{ $theme['border'] }}">
-                                <span>📚 {{ $category->sessions_count }} {{ Str::plural('Unit', $category->sessions_count) }}</span>
-                            </span>
-                        </div>
-
-                        <!-- Subject Names -->
-                        <h3 class="text-xl font-black text-slate-950 leading-tight group-hover:text-[#0052FF] transition-colors">
-                            {{ $category->name }}
-                        </h3>
-                        <p class="text-xs font-bold {{ $theme['accent'] }} mt-1">
-                            {{ $category->name_malayalam }}
-                        </p>
-
-                        <!-- Description -->
-                        <p class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed">
-                            {{ $category->description }}
-                        </p>
-
-                        <!-- Key Syllabus Bullets -->
-                        <div class="mt-4 pt-4 border-t border-slate-100 space-y-2">
-                            @foreach($theme['features'] as $feature)
-                                <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                                    <span class="text-emerald-500 font-bold">✓</span>
-                                    <span>{{ $feature }}</span>
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Direct 1-Click Action to Units -->
-                    <div class="mt-6 pt-4 flex flex-col gap-2">
-                        <a 
-                            href="{{ $category->slug === 'map-study' ? route('map.study') : ($category->pscm_category ? route('learner.pscm.index', ['category' => $category->pscm_category]) : route('learner.pscm.index')) }}" 
-                            class="w-full py-3.5 px-5 text-center font-black text-sm text-white {{ $theme['button_bg'] }} active:scale-95 rounded-2xl shadow-md flex items-center justify-center gap-2 transition"
-                        >
-                            <span>{{ $category->slug === 'map-study' ? 'Launch 3D Map Lab' : 'Explore ' . $category->name . ' Units' }}</span>
-                            <span class="text-base font-bold">➔</span>
-                        </a>
-                        @if($category->slug === 'map-study')
-                            <a 
-                                href="{{ route('map.study') }}" 
-                                class="w-full py-1.5 text-center font-bold text-xs text-indigo-700 hover:text-indigo-900 transition"
-                            >
-                                Practice 3D Map Lab →
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            @endforeach
-        </div>
-
-        <!-- 4-Phase Learning Process Banner -->
-        <div class="mt-14 sm:mt-16 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-3xl p-8 sm:p-10 text-white shadow-2xl border border-slate-800">
-            <div class="max-w-4xl mx-auto text-center">
-                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-yellow-400 text-slate-950 text-xs font-black uppercase tracking-wider mb-3">
-                    ⭐ PSC Rank-Maker Methodology
-                </span>
-                <h3 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
-                    Every Special Lesson Follows the Proven 4-Phase Flow
-                </h3>
-                <p class="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl mx-auto">
-                    Designed to identify weaknesses, deliver high-yield concepts through multimedia, and drill exam reflexes under actual Kerala PSC negative marking.
-                </p>
-
-                <!-- 4 Steps Cards -->
-                <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
-                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
-                        <div class="text-2xl mb-1">🧪</div>
-                        <div class="text-xs font-black text-yellow-300 uppercase tracking-wider">Phase 1</div>
-                        <div class="text-sm font-bold text-white mt-0.5">Diagnostic Test</div>
-                        <p class="text-[11px] text-slate-300 mt-1">Pinpoint your knowledge gaps before studying.</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
-                        <div class="text-2xl mb-1">📖</div>
-                        <div class="text-xs font-black text-yellow-300 uppercase tracking-wider">Phase 2</div>
-                        <div class="text-sm font-bold text-white mt-0.5">Media Lesson</div>
-                        <p class="text-[11px] text-slate-300 mt-1">Notes with audio, visual diagrams &amp; video.</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
-                        <div class="text-2xl mb-1">💡</div>
-                        <div class="text-xs font-black text-yellow-300 uppercase tracking-wider">Phase 3</div>
-                        <div class="text-sm font-bold text-white mt-0.5">Interactive MCQs</div>
-                        <p class="text-[11px] text-slate-300 mt-1">Practice questions with detailed trap explanations.</p>
-                    </div>
-                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
-                        <div class="text-2xl mb-1">📝</div>
-                        <div class="text-xs font-black text-yellow-300 uppercase tracking-wider">Phase 4</div>
-                        <div class="text-sm font-bold text-white mt-0.5">PSC OMR Test</div>
-                        <p class="text-[11px] text-slate-300 mt-1">Authentic OMR bubbles with -0.33 negative marking.</p>
-                    </div>
-                </div>
-
-                <!-- Call to Action -->
-                <div class="mt-8">
-                    <a 
-                        href="{{ route('learner.pscm.index') }}" 
-                        class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#0052FF] hover:bg-blue-500 text-white font-black text-base shadow-xl shadow-blue-500/30 active:scale-95 transition border-2 border-yellow-300"
-                    >
-                        <span>Start Learning Units Now</span>
-                        <span class="text-yellow-300 text-xl font-black">➔</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-    </div>
-</section>
-
-<!-- WHY PSCRANKER UNIT-BASED SYSTEM WORKS -->
-<section class="py-16 bg-slate-950 text-white relative overflow-hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        <div class="text-center max-w-2xl mx-auto mb-12">
-            <span class="text-xs font-black uppercase text-yellow-400 tracking-wider">Built For Kerala PSC Success</span>
-            <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white mt-1">
-                Engineered for Top 100 Rank Holders
-            </h2>
-            <p class="text-slate-400 text-sm sm:text-base mt-2">
-                In Kerala PSC examinations, losing 1 mark to a trap drops you 500 ranks. Here is how our 4-phase units secure your appointment:
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-                <div class="text-3xl mb-3">📝</div>
-                <h3 class="text-lg font-black text-white">Realistic OMR Sheet Conditioning</h3>
-                <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                    Most candidates lose ranks to bubbling panic and misread numbers. Our digital OMR simulator builds flawless bubble-filling habits with standard +1.00 and -0.33 rules.
-                </p>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-                <div class="text-3xl mb-3">🎧</div>
-                <h3 class="text-lg font-black text-white">Rich Multimedia Retention</h3>
-                <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                    Retain complex dates, formulas, and grammar rules effortlessly. Every lesson integrates Malayalam audio voice notes, infographic diagrams, and video breakdowns.
-                </p>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-                <div class="text-3xl mb-3">📱</div>
-                <h3 class="text-lg font-black text-white">Installable Mobile PWA App</h3>
-                <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                    Install PSCRanker directly on your smartphone home screen like a native app. Study units on your daily bus commute, lunch break, or 10 minutes before bed.
-                </p>
-            </div>
-        </div>
-
-        <!-- Bottom CTA Banner in Dark Section -->
-        <div class="mt-12 text-center">
-            <a 
-                href="{{ route('learner.pscm.index') }}" 
-                class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#FFD200] hover:bg-[#F5C500] text-slate-950 font-black text-lg shadow-lg shadow-yellow-500/20 active:scale-95 transition"
-            >
-                <span>Browse All Course Units</span>
-                <span class="text-xl font-bold">➔</span>
+            <a href="{{ route('learner.pscm.continue') }}"
+               class="w-full max-w-[260px] py-4 px-8 rounded-full bg-gradient-to-r from-[#0052FF] via-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-extrabold text-base tracking-wide shadow-[0_12px_32px_rgba(0,82,255,0.45)] border border-white/25 flex items-center justify-center gap-2 transition active:scale-95">
+                <span>Start now</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
             </a>
+        </section>
+
+        {{-- ========================================================= --}}
+        {{-- BOTTOM APP-LIKE ICON DOCK (4 ICONS ON SINGLE SCREEN)      --}}
+        {{-- ========================================================= --}}
+        <nav class="relative z-20 px-4 pb-[calc(1rem+env(safe-area-inset-bottom,10px))] pt-2">
+            <div class="grid grid-cols-4 gap-2 bg-black/55 backdrop-blur-xl border border-white/15 rounded-3xl p-2 shadow-2xl">
+
+                {{-- 1. Classes --}}
+                <a href="{{ route('learner.pscm.index') }}"
+                   class="flex flex-col items-center justify-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition active:scale-95">
+                    <span class="w-11 h-11 rounded-2xl bg-indigo-500/25 border border-indigo-400/35 flex items-center justify-center text-indigo-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                        </svg>
+                    </span>
+                    <span class="text-[11px] font-bold text-white/90">Classes</span>
+                </a>
+
+                {{-- 2. Points --}}
+                <a href="{{ route('leaderboard') }}"
+                   class="flex flex-col items-center justify-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition active:scale-95">
+                    <span class="w-11 h-11 rounded-2xl bg-amber-500/25 border border-amber-400/35 flex items-center justify-center text-amber-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                        </svg>
+                    </span>
+                    <span class="text-[11px] font-bold text-white/90">Points</span>
+                </a>
+
+                {{-- 3. Reviews --}}
+                <button type="button"
+                        @click="reviewsOpen = true"
+                        class="flex flex-col items-center justify-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition active:scale-95 cursor-pointer">
+                    <span class="w-11 h-11 rounded-2xl bg-emerald-500/25 border border-emerald-400/35 flex items-center justify-center text-emerald-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                        </svg>
+                    </span>
+                    <span class="text-[11px] font-bold text-white/90">Reviews</span>
+                </button>
+
+                {{-- 4. Profile --}}
+                <a href="{{ auth()->check() ? route('account') : route('login') }}"
+                   class="flex flex-col items-center justify-center gap-1.5 py-2.5 rounded-2xl hover:bg-white/10 transition active:scale-95">
+                    <span class="w-11 h-11 rounded-2xl bg-sky-500/25 border border-sky-400/35 flex items-center justify-center text-sky-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </span>
+                    <span class="text-[11px] font-bold text-white/90">Profile</span>
+                </a>
+
+            </div>
+        </nav>
+
+        {{-- ========================================================= --}}
+        {{-- SLIDE-UP REVIEWS SHEET                                    --}}
+        {{-- ========================================================= --}}
+        <div x-show="reviewsOpen"
+             x-transition.opacity
+             @click.self="reviewsOpen = false"
+             class="absolute inset-0 z-40 bg-black/70 backdrop-blur-xs flex items-end"
+             style="display: none;">
+            <div x-show="reviewsOpen"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="translate-y-full"
+                 x-transition:enter-end="translate-y-0"
+                 x-transition:leave="transition ease-in duration-150"
+                 x-transition:leave-start="translate-y-0"
+                 x-transition:leave-end="translate-y-full"
+                 class="w-full bg-slate-900 border-t border-white/15 rounded-t-3xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,14px))] max-h-[75dvh] flex flex-col">
+                <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3.5 shrink-0"></div>
+                <div class="flex items-center justify-between mb-4 shrink-0">
+                    <h2 class="text-base font-extrabold text-white">⭐ Student Reviews</h2>
+                    <button @click="reviewsOpen = false"
+                            class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xs">
+                        ✕
+                    </button>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto space-y-3">
+                    <div class="p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-extrabold text-white">Anjali K. • LDC Aspirant</span>
+                            <span class="text-amber-400 text-xs">★★★★★</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Reels പോലെ swipe ചെയ്ത് പഠിക്കാൻ വളരെ എളുപ്പമാണ്. OMR test-ലെ negative marking practice കൊണ്ട് എന്റെ accuracy ഒരുപാട് കൂടി!
+                        </p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-extrabold text-white">Rahul M. • Degree Prelims</span>
+                            <span class="text-amber-400 text-xs">★★★★★</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Daily bus യാത്രയിൽ 3-4 units എളുപ്പത്തിൽ തീർക്കാൻ പറ്റുന്നു. Short SCERT facts + 4 MCQs format is super effective.
+                        </p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-extrabold text-white">Meera S. • Secretariat Asst</span>
+                            <span class="text-amber-400 text-xs">★★★★★</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            No boring long PDFs! One topic, quick facts, instant MCQs and OMR score. Best PSC micro-learning app.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
-
-    </div>
-</section>
-
-@endsection
+    </main>
+</body>
+</html>
