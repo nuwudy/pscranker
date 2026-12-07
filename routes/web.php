@@ -9,8 +9,9 @@ use App\Http\Controllers\OmrController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 
-// Main Homepage matching Behance Mockup
+// Main Homepage (Vertical Video Splash) & App Hub
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/start', fn () => view('pages.hub'))->name('app.hub');
 
 // Legacy Sessions / Mixed Train — retired. Redirect to the AI Micro-Learning catalog.
 // Route names are kept so any old links/bookmarks keep working.
