@@ -27,15 +27,17 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Strict vertical scroll-snap */
+        /* Strict vertical scroll-snap (NO scroll-behavior:smooth here — it breaks native mobile snap physics!) */
         .reels-feed {
             scroll-snap-type: y mandatory;
-            scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            overscroll-behavior-y: contain;
         }
         .reel-card {
             scroll-snap-align: start;
             scroll-snap-stop: always;
+            will-change: transform;
         }
 
         /* Dark-theme Markdown styling for Lesson Flash Cards */
@@ -184,6 +186,7 @@
             {{-- VERTICAL SCROLL-SNAP REELS FEED                           --}}
             {{-- ========================================================= --}}
             <div x-ref="feedContainer"
+                 @scroll.passive="onFeedScroll()"
                  class="reels-feed no-scrollbar flex-1 w-full h-full overflow-y-scroll relative"
                  :class="omrModalOpen ? 'overflow-hidden' : ''">
 
@@ -335,6 +338,14 @@
                                     </div>
                                 </template>
 
+                                {{-- Top & bottom swipe-friendly shields for YouTube iframes so swiping never gets trapped --}}
+                                <template x-if="card.payload.video_url && isYouTube(card.payload.video_url)">
+                                    <div>
+                                        <div class="absolute inset-x-0 top-0 h-[24%] z-10" style="touch-action: pan-y;"></div>
+                                        <div class="absolute inset-x-0 bottom-0 h-[24%] z-10" style="touch-action: pan-y;"></div>
+                                    </div>
+                                </template>
+
                                 {{-- Subtle bottom Reels caption overlay (pointer-events-none so video controls stay clickable) --}}
                                 <div class="pointer-events-none absolute inset-x-0 bottom-12 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-5 pt-12 pb-3 z-10">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-400/40 text-rose-100 text-[10px] font-black uppercase tracking-wider mb-1.5 backdrop-blur-sm">
@@ -387,7 +398,7 @@
                                 <h2 class="text-lg font-black text-white mb-3 leading-snug"
                                     x-text="card.payload.chunkIndex === 0 ? card.title : `${card.title} (Cont.)`"></h2>
 
-                                <div class="reel-markdown text-[13.5px] bg-white/[0.06] backdrop-blur-md border border-white/10 rounded-2xl p-4 shadow-xl max-h-[58dvh] overflow-y-auto overscroll-contain no-scrollbar"
+                                <div class="reel-markdown text-[13.5px] bg-white/[0.06] backdrop-blur-md border border-white/10 rounded-2xl p-4 shadow-xl max-h-[60dvh] overflow-y-auto no-scrollbar"
                                      x-html="renderMarkdown(card.payload.markdown)"></div>
                             </div>
                         </template>
@@ -824,7 +835,7 @@
                 activeCategory: @json($session->category ?? 'GK'),
                 activeCardStep: 0,
                 activeCardTotalSteps: 1,
-                observer: null,
+                scrollDebounceTimer: null,
 
                 // Explanation bottom sheet
                 explanationSheet: {
@@ -861,10 +872,6 @@
                         this.activeCategory = first.category || 'GK';
                         this.syncActiveHeader(0);
                     }
-
-                    this.$nextTick(() => {
-                        this.setupObserver();
-                    });
                 },
 
                 parseMaybeJson(val, fallback) {
@@ -926,7 +933,7 @@
                         .map(s => s.trim())
                         .filter(Boolean);
 
-                    const MAX_CHARS = 480;
+                    const MAX_CHARS = 380;
                     const chunks = [];
 
                     rawSections.forEach(section => {
@@ -1072,30 +1079,22 @@
                     return newCards.length;
                 },
 
-                setupObserver() {
-                    if (this.observer) this.observer.disconnect();
+                onFeedScroll() {
                     const container = this.$refs.feedContainer;
-                    if (!container) return;
+                    if (!container || !container.clientHeight) return;
 
-                    this.observer = new IntersectionObserver((entries) => {
-                        entries.forEach(entry => {
-                            if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-                                const idx = parseInt(entry.target.dataset.cardIndex, 10);
-                                if (!Number.isNaN(idx) && idx !== this.activeCardIndex) {
-                                    this.onActiveCardChanged(idx);
-                                }
-                            }
-                        });
-                    }, {
-                        root: container,
-                        threshold: [0.6, 0.85]
-                    });
-
-                    container.querySelectorAll('.reel-card').forEach(el => this.observer.observe(el));
+                    if (this.scrollDebounceTimer) clearTimeout(this.scrollDebounceTimer);
+                    this.scrollDebounceTimer = setTimeout(() => {
+                        const idx = Math.round(container.scrollTop / container.clientHeight);
+                        const clamped = Math.max(0, Math.min(this.cards.length - 1, idx));
+                        if (clamped !== this.activeCardIndex) {
+                            this.onActiveCardChanged(clamped);
+                        }
+                    }, 80);
                 },
 
                 rebindObserver() {
-                    this.$nextTick(() => this.setupObserver());
+                    // No-op: passive scroll tracking requires no DOM observer rebinding
                 },
 
                 onActiveCardChanged(idx) {
@@ -1201,12 +1200,12 @@
 
                 scrollToCardIndex(targetIdx, behavior = 'smooth') {
                     const container = this.$refs.feedContainer;
-                    if (!container) return;
+                    if (!container || !container.clientHeight) return;
                     const clamped = Math.max(0, Math.min(this.cards.length - 1, targetIdx));
-                    const el = container.querySelector(`[data-card-index="${clamped}"]`);
-                    if (el) {
-                        el.scrollIntoView({ behavior, block: 'start' });
-                    }
+                    container.scrollTo({
+                        top: clamped * container.clientHeight,
+                        behavior
+                    });
                 },
 
                 scrollByCard(delta) {
