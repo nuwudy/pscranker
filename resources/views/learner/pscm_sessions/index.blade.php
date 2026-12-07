@@ -40,11 +40,12 @@
         {{-- Top Bar --}}
         <header class="shrink-0 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-3 px-4 flex items-center justify-between gap-2 border-b border-white/10 bg-slate-950/80 backdrop-blur-md z-20">
             <a href="{{ route('app.hub') }}"
-               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold transition active:scale-95">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+               title="Learning Hub"
+               class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/35 text-indigo-200 transition active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
                 </svg>
-                <span>Back</span>
             </a>
 
             <h1 class="text-sm font-extrabold text-white tracking-wide">Classes</h1>
@@ -62,7 +63,7 @@
         @endif
 
         {{-- Stacked Ribbons Scroll Area --}}
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-[136px] sm:pb-24 space-y-2.5">
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pt-4 pb-24 sm:pb-8 space-y-2.5">
 
             {{-- ========================================================= --}}
             {{-- TOP RESERVED RIBBON: FIRST UNIT / CONTINUE LESSON         --}}
@@ -159,9 +160,6 @@
             @endforeach
 
         </div>
-
-        {{-- Floating Sticky Home & Support Bar --}}
-        <x-app-bottom-bar />
     </main>
 </body>
 </html>

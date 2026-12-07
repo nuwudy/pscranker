@@ -140,14 +140,14 @@
 
                 {{-- Top Action Row --}}
                 <div class="flex items-center justify-between gap-2 pointer-events-auto">
-                    {{-- Back to Classes --}}
-                    <a href="{{ route('learner.pscm.index') }}"
-                       class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-md border border-white/15 text-white/95 hover:bg-white/15 transition text-[11px] font-bold shrink-0"
-                       title="Back to Classes">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                    {{-- Learning Icon -> /start App Hub --}}
+                    <a href="{{ route('app.hub') }}"
+                       class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-500/30 hover:bg-indigo-500/45 backdrop-blur-md border border-indigo-400/40 text-indigo-100 transition active:scale-95 shrink-0"
+                       title="Learning Hub">
+                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
                         </svg>
-                        <span>Exit</span>
                     </a>
 
                     {{-- Active Unit Pill --}}
@@ -530,7 +530,7 @@
                         {{-- ================================================= --}}
                         {{-- BOTTOM SWIPE UP HINT BAR                          --}}
                         {{-- ================================================= --}}
-                        <div class="relative z-20 mt-auto pb-[124px] sm:pb-[68px] pt-2 px-5 flex items-center justify-between text-[11px]"
+                        <div class="relative z-20 mt-auto pb-16 sm:pb-4 pt-2 px-5 flex items-center justify-between text-[11px]"
                              :class="card.type === 'video' ? 'bg-black/60 backdrop-blur-sm' : ''">
                             <span class="text-white/45 font-semibold truncate max-w-[55%]"
                                   x-text="getCardFooterLabel(card)"></span>
@@ -778,9 +778,6 @@
                     </div>
                 </template>
             </div>
-
-            {{-- Floating Sticky Home & Support Bar --}}
-            <x-app-bottom-bar />
 
             {{-- Toast Notification --}}
             <div x-show="toastMessage"
