@@ -306,10 +306,11 @@
                         {{-- CARD TYPE: EXPLAINER VIDEO (FULL-BLEED 9:16 REEL) --}}
                         {{-- ================================================= --}}
                         <template x-if="card.type === 'video'">
-                            <div class="absolute inset-0 w-full h-full bg-black overflow-hidden">
-                                {{-- Native uploaded video: object-cover fills 9:16 vertically & crops 16:9 sides cleanly --}}
+                            <div class="absolute inset-x-0 top-0 bottom-14 sm:bottom-11 bg-black overflow-hidden flex items-center justify-center">
+                                {{-- Native uploaded video: vertical (9:16) uses object-contain (zero side cropping); landscape (16:9) uses object-cover to fill 9:16 --}}
                                 <template x-if="card.payload.video_url && !isYouTube(card.payload.video_url)">
-                                    <video class="absolute inset-0 w-full h-full object-cover"
+                                    <video class="w-full h-full object-contain"
+                                           @loadedmetadata="if ($el.videoWidth > $el.videoHeight) { $el.classList.remove('object-contain'); $el.classList.add('object-cover'); } else { $el.classList.remove('object-cover'); $el.classList.add('object-contain'); }"
                                            controls
                                            playsinline
                                            preload="metadata"
