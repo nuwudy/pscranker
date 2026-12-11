@@ -309,12 +309,30 @@
                             <div class="absolute inset-x-0 top-0 bottom-14 sm:bottom-11 bg-black overflow-hidden flex items-center justify-center">
                                 {{-- Native uploaded video: vertical (9:16) uses object-contain (zero side cropping); landscape (16:9) uses object-cover to fill 9:16 --}}
                                 <template x-if="card.payload.video_url && !isYouTube(card.payload.video_url)">
-                                    <video class="w-full h-full object-contain"
-                                           @loadedmetadata="if ($el.videoWidth > $el.videoHeight) { $el.classList.remove('object-contain'); $el.classList.add('object-cover'); } else { $el.classList.remove('object-cover'); $el.classList.add('object-contain'); }"
-                                           controls
-                                           playsinline
-                                           preload="metadata"
-                                           :src="card.payload.video_url"></video>
+                                    <div x-data="{ playing: false }" class="relative w-full h-full flex items-center justify-center">
+                                        <video x-ref="vid"
+                                               class="w-full h-full object-contain"
+                                               @loadedmetadata="if ($el.videoWidth > $el.videoHeight) { $el.classList.remove('object-contain'); $el.classList.add('object-cover'); } else { $el.classList.remove('object-cover'); $el.classList.add('object-contain'); }"
+                                               @play="playing = true"
+                                               @pause="playing = false"
+                                               @ended="playing = false"
+                                               controls
+                                               playsinline
+                                               preload="metadata"
+                                               :src="card.payload.video_url"></video>
+
+                                        {{-- Big Centered Play Button Overlay when paused --}}
+                                        <button type="button"
+                                                x-show="!playing"
+                                                x-transition.opacity.duration.200ms
+                                                @click="$refs.vid.play()"
+                                                aria-label="Play video"
+                                                class="absolute inset-0 m-auto w-20 h-20 rounded-full bg-black/55 hover:bg-black/75 backdrop-blur-md border-2 border-white/80 text-white flex items-center justify-center shadow-[0_8px_32px_rgba(0,0,0,0.65)] transition transform active:scale-90 z-20 cursor-pointer">
+                                            <svg class="w-9 h-9 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M8 5.14v14l11-7-11-7z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
                                 </template>
 
                                 {{-- YouTube Shorts (native 9:16) --}}
